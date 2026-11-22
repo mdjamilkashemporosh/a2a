@@ -213,6 +213,7 @@ new card's name, description, and skill text are what guide model selection.
 ├── LICENSE
 └── README.md
 ```
+
 ## Scope
 
 This repository is base infrastructure. It shows how the pieces connect, and it
@@ -233,27 +234,70 @@ Everything past that point is intentionally left to you.
 - Agent extension through discovery without changing the orchestrator: add a
   specialist's JSON-RPC URL to `AGENT_URLS`.
 
-### Left to you
+### Left to you — intentionally skipped
+
+These are deliberate gaps in the reference implementation, not accidental
+omissions. Readiness is a rough production-readiness estimate, not a
+code-quality score.
+
+#### Persistence & state
+
+`InMemoryTaskStore` means tasks vanish on restart. Conversation history lives
+only in `localStorage`. There is no server-side thread store, so there is no
+multi-device sync, resumption, or audit trail.
+
+**Why this is skipped:** persistence is not a single decision. It depends on
+whether you need threads, checkpoints, audit logs, retention, or compliance, and
+the right store differs for each. Choosing Postgres, Redis, an event log, or
+LangGraph checkpointing here would turn a wiring reference into an opinionated
+application. The follow-up project will compare those approaches.
+
+#### Production readiness
+
+There is no Docker, TLS, process manager, observability, or token/cost tracking.
+The agent server is literally `tsx watch`, a development entry point.
+
+**Why this is skipped:** deployment is platform-specific. A container, VM,
+serverless function, or managed platform each brings different assumptions about
+networking, secrets, scaling, and observability. Keeping this repository as a
+local development entry point keeps it portable. The follow-up project will show
+several deployment and observability setups.
+
+#### Multi-user / concurrency
+
+The design assumes a single process, with no tenant isolation, per-user state,
+or queueing. It is fine for a demo and unusable for anything shared.
+
+**Why this is skipped:** multi-tenancy and concurrency are product and security
+decisions, not protocol details. Authentication, tenant boundaries, per-user
+queues, worker pools, and rate limits need to be designed together. A
+single-process demo is enough to demonstrate request, streaming, delegation, and
+rendering; the follow-up project will explore the alternative architectures.
+
+#### Additional gaps
 
 - **Security.** There is no authentication, authorization, session handling,
   CSRF protection, rate limiting, or secret rotation. `/api/*` and `/a2a/*` are
   unauthenticated. The frontend API validates request shape with zod, but that
   is not a security boundary. Secure this before exposing it.
-- **Persistence.** A2A task state uses `InMemoryTaskStore`; a restart drops it.
-  Conversation history is client-managed and persisted in browser
-  `localStorage`. There is no server-side thread or message store.
-- **Multi-user and concurrency.** No tenant isolation, per-user state, or
-  queueing. The design assumes a single process for local development.
-- **Deployment.** No container, reverse proxy, TLS, or platform configuration.
-  The agent server has no production process manager.
-- **Observability and cost control.** Token usage is not surfaced or enforced.
-  There is no tracing, metrics, or alerting. DeepSeek and Tavily usage and costs
-  are yours to manage.
+  **Why this is skipped:** authentication and tenant isolation are
+  application-specific; a token auth stub would be easy to mistake for a secure
+  default.
 - **Free-form generative UI.** The UI is fixed to chat messages, activity steps,
   and Markdown. Agents cannot emit a UI specification of their own.
+  **Why this is skipped:** it requires a component catalog and a versioned
+  UI-schema contract; chat and Markdown keep the reference focused on streaming
+  and delegation.
+
+#### Planned follow-up
+
+A separate project (inshaAllah) will explain how these areas can be implemented
+in different ways, including server-side thread stores, checkpointing, audit
+logs, containerized or serverless deployment, TLS and reverse proxies, tracing,
+token accounting, authentication, tenant isolation, and queue-based execution.
+This repository will remain the minimal reference for the wiring.
 
 Treat this as a reference for the wiring, not as something to expose unchanged.
-
 
 ## Contributing
 
