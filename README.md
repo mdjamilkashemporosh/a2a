@@ -8,67 +8,9 @@ This repository is infrastructure, not a finished product. It demonstrates the
 wiring end to end: request, streaming, agent-to-agent delegation, protocol
 translation, and rendering.
 
-## Scope
-
-This repository is base infrastructure. It shows how the pieces connect, and it
-does that part end to end: request, stream, delegation, and rendering.
-Everything past that point is intentionally left to you.
-
-### Handled here
-
-- Two-process wiring between the LangGraph agent server and the Next.js client.
-- Protocol translation in both directions:
-  - LangGraph stream output to A2A task, status, and artifact events.
-  - LangGraph stream output to browser SSE events (`meta`, `step`, `token`,
-    `done`, `error`).
-- A streaming chat UI with Markdown rendering, an activity trace, stop control,
-  local conversation persistence, and light/dark themes.
-- Tool-based delegation: the orchestrator chooses a discovered specialist
-  (`researcher`, `writer`, or `translator`) based on its Agent Card.
-- Agent extension through discovery without changing the orchestrator: add a
-  specialist's JSON-RPC URL to `AGENT_URLS`.
-
-### Left to you
-
-- **Security.** There is no authentication, authorization, session handling,
-  CSRF protection, rate limiting, or secret rotation. `/api/*` and `/a2a/*` are
-  unauthenticated. The frontend API validates request shape with zod, but that
-  is not a security boundary. Secure this before exposing it.
-- **Persistence.** A2A task state uses `InMemoryTaskStore`; a restart drops it.
-  Conversation history is client-managed and persisted in browser
-  `localStorage`. There is no server-side thread or message store.
-- **Multi-user and concurrency.** No tenant isolation, per-user state, or
-  queueing. The design assumes a single process for local development.
-- **Deployment.** No container, reverse proxy, TLS, or platform configuration.
-  The agent server has no production process manager.
-- **Observability and cost control.** Token usage is not surfaced or enforced.
-  There is no tracing, metrics, or alerting. DeepSeek and Tavily usage and costs
-  are yours to manage.
-- **Free-form generative UI.** The UI is fixed to chat messages, activity steps,
-  and Markdown. Agents cannot emit a UI specification of their own.
-
-Treat this as a reference for the wiring, not as something to expose unchanged.
-
 ## Architecture
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant UI as Next.js UI
-    participant API as Express /api
-    participant O as Orchestrator graph
-    participant D as Agent Cards
-    participant S as Specialist agent
-
-    UI->>API: POST /api/chat/stream
-    API->>O: graph.stream({ messages })
-    O->>D: GET /.well-known/agent-card.json
-    D-->>O: Agent Cards
-    O->>S: A2A message/send
-    S-->>O: artifact text
-    O-->>API: updates, tokens, final values
-    API-->>UI: SSE meta / step / token / done
-```
+<img width="1330" height="1090" alt="image" src="https://github.com/user-attachments/assets/63180ef0-cb9c-46b7-abd2-81af2139a51f" />
 
 The system runs as two processes:
 
@@ -271,6 +213,47 @@ new card's name, description, and skill text are what guide model selection.
 ├── LICENSE
 └── README.md
 ```
+## Scope
+
+This repository is base infrastructure. It shows how the pieces connect, and it
+does that part end to end: request, stream, delegation, and rendering.
+Everything past that point is intentionally left to you.
+
+### Handled here
+
+- Two-process wiring between the LangGraph agent server and the Next.js client.
+- Protocol translation in both directions:
+  - LangGraph stream output to A2A task, status, and artifact events.
+  - LangGraph stream output to browser SSE events (`meta`, `step`, `token`,
+    `done`, `error`).
+- A streaming chat UI with Markdown rendering, an activity trace, stop control,
+  local conversation persistence, and light/dark themes.
+- Tool-based delegation: the orchestrator chooses a discovered specialist
+  (`researcher`, `writer`, or `translator`) based on its Agent Card.
+- Agent extension through discovery without changing the orchestrator: add a
+  specialist's JSON-RPC URL to `AGENT_URLS`.
+
+### Left to you
+
+- **Security.** There is no authentication, authorization, session handling,
+  CSRF protection, rate limiting, or secret rotation. `/api/*` and `/a2a/*` are
+  unauthenticated. The frontend API validates request shape with zod, but that
+  is not a security boundary. Secure this before exposing it.
+- **Persistence.** A2A task state uses `InMemoryTaskStore`; a restart drops it.
+  Conversation history is client-managed and persisted in browser
+  `localStorage`. There is no server-side thread or message store.
+- **Multi-user and concurrency.** No tenant isolation, per-user state, or
+  queueing. The design assumes a single process for local development.
+- **Deployment.** No container, reverse proxy, TLS, or platform configuration.
+  The agent server has no production process manager.
+- **Observability and cost control.** Token usage is not surfaced or enforced.
+  There is no tracing, metrics, or alerting. DeepSeek and Tavily usage and costs
+  are yours to manage.
+- **Free-form generative UI.** The UI is fixed to chat messages, activity steps,
+  and Markdown. Agents cannot emit a UI specification of their own.
+
+Treat this as a reference for the wiring, not as something to expose unchanged.
+
 
 ## Contributing
 
