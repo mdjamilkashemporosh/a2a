@@ -19,6 +19,7 @@ import { graph as researcher } from "./researcher.js";
 import { graph as writer } from "./writer.js";
 import { graph as translator } from "./translator.js";
 import { graph as orchestrator } from "./orchestrator.js";
+import { registerApi } from "./api.js";
 
 const PORT = Number(process.env.PORT ?? 4000);
 const PUBLIC_URL = process.env.PUBLIC_URL ?? `http://localhost:${PORT}`;
@@ -211,6 +212,9 @@ const defs: {
 
 const app = express();
 
+// Frontend-facing REST + SSE API (mounted at /api)
+registerApi(app);
+
 for (const d of defs) {
   const card: AgentCard = {
     name: d.name,
@@ -245,5 +249,6 @@ for (const d of defs) {
 
 app.listen(PORT, () => {
   console.log(`A2A server on ${PUBLIC_URL}`);
+  console.log(`Frontend API: ${PUBLIC_URL}/api`);
   for (const d of defs) console.log(`  ${d.name}: ${PUBLIC_URL}/a2a/${d.id}`);
 });

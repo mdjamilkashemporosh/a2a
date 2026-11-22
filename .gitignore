@@ -1,2 +1,15 @@
+# Dependencies and build output
 node_modules/
+.next/
+
+# Environment and secrets
 agents/.env
+
+# Logs and caches
+*.log
+*.tsbuildinfo
+.eslintcache
+coverage/
+
+# OS files
+.DS_Store

@@ -1,5 +1,32 @@
+# Dependencies
+node_modules/
 
-# LangGraph API
-.langgraph_api
-
+# Environment
 .env
+.env.*
+!.env.example
+
+# LangGraph
+.langgraph_api/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test output
+coverage/
+
+# Caches
+.eslintcache
+.turbo/
+
+# OS files
+.DS_Store
