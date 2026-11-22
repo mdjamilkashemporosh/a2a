@@ -1,4 +1,11 @@
 {
+  "name": "a2a",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev:agents": "npm --prefix agents run dev",
+    "dev:frontend": "npm --prefix frontend run dev"
+  },
   "devDependencies": {
     "@types/node": "^26.6.6"
   }
