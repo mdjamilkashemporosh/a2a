@@ -1,0 +1,9 @@
+{
+  "node_version": "20",
+  "graphs": {
+    "researcher": "./src/researcher.ts:graph",
+    "writer": "./src/writer.ts:graph",
+    "orchestrator": "./src/orchestrator.ts:graph"
+  },
+  "env": ".env"
+}
